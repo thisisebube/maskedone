@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A little package for Naomi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,500;0,700;1,500&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1c2a24;
+    --paper: #efe4c8;
+    --paper-2: #e8dbb9;
+    --ink: #2a2620;
+    --muted: #756c58;
+    --gold: #e3a857;
+    --rose: #d1495b;
+    --moss: #5b8266;
+    --serif: 'Fraunces', serif;
+    --sans: 'Space Grotesk', sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{
+    margin:0; padding:0; min-height:100vh; overflow-x:hidden;
+    background:
+      radial-gradient(circle at 15% 8%, #2c3f34 0%, transparent 45%),
+      radial-gradient(circle at 85% 92%, #24382d 0%, transparent 40%),
+      var(--bg);
+    color: var(--ink); font-family: var(--sans); position:relative;
+  }
+
+  .sky{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .drift{
+    position:absolute; opacity:0.5; color:#f3ecd8; font-size: 18px;
+    animation: floatUp linear infinite;
+  }
+  @keyframes floatUp{
+    0%{ transform: translateY(110vh) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:0.55; } 90%{ opacity:0.4; }
+    100%{ transform: translateY(-10vh) translateX(20px) rotate(25deg); opacity:0; }
+  }
+
+  .wrap{ max-width: 640px; margin:0 auto; padding: 44px 18px 70px; position:relative; z-index:1; }
+
+  .heading{ text-align:center; margin-bottom: 34px; }
+  .heading .eyebrow{
+    font-family: var(--sans); font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 10px;
+  }
+  .name-float{ display:flex; justify-content:center; gap:2px; margin-bottom: 6px; flex-wrap:wrap; }
+  .name-float span{
+    font-family: var(--serif); font-style:italic; font-weight:700; font-size: 38px;
+    color:#f3ecd8; display:inline-block; animation: bob 3.2s ease-in-out infinite;
+    text-shadow: 0 0 18px rgba(227,168,87,0.35);
+  }
+  @keyframes bob{ 0%,100%{ transform: translateY(0) rotate(0deg); } 50%{ transform: translateY(-10px) rotate(-2deg); } }
+
+  .heading h1{
+    font-family: var(--serif); font-weight:500; font-style: italic; color: #cfc7b3;
+    font-size: 18px; margin: 0 0 8px; line-height:1.4;
+  }
+  .heading p{ color: #a9a290; font-size: 14px; margin:0; }
+
+  .card{
+    background: var(--paper); border-radius: 4px; padding: 24px 22px 22px;
+    margin-bottom: 30px; position: relative; box-shadow: 0 14px 30px rgba(0,0,0,0.35);
+    animation: rise .6s ease both;
+  }
+  .card:nth-of-type(2){ animation-delay: .1s; }
+  .card:nth-of-type(3){ animation-delay: .2s; }
+  @keyframes rise{ from{ opacity:0; transform: translateY(14px);} to{ opacity:1; transform:none; } }
+
+  .stamp{
+    position:absolute; top:-14px; right:18px; font-family: var(--sans); font-weight:700;
+    font-size: 10.5px; letter-spacing:0.08em; text-transform:uppercase;
+    background: var(--ink); color:var(--paper); padding: 5px 10px; border-radius: 3px;
+    transform: rotate(3deg);
+  }
+  .card h2{ font-family: var(--serif); font-size: 21px; font-weight:700; margin:2px 0 4px; }
+  .card .sub{ color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+
+  .ticket{
+    display:flex; align-items:center; gap:0; margin-bottom: 12px;
+    background: var(--paper-2); border-radius: 6px; overflow:hidden;
+    transition: transform .2s ease;
+  }
+  .ticket:hover{ transform: translateX(3px); }
+  .ticket-main{ flex:1; padding: 12px 14px; }
+  .ticket-main .t-title{ font-weight:700; font-size: 14.5px; }
+  .ticket-main .t-meta{ font-size:12px; color: var(--muted); margin-top:2px; }
+  .ticket-tear{
+    width: 2px; align-self:stretch;
+    background-image: linear-gradient(var(--paper) 50%, transparent 0%);
+    background-size: 2px 8px; background-repeat: repeat-y;
+  }
+  .ticket-tag{
+    width: 74px; display:flex; align-items:center; justify-content:center;
+    font-family: var(--sans); font-weight:700; font-size: 11px; text-align:center;
+    padding: 8px; color: #fff;
+  }
+  .tag-horror{ background: #6a4c93; } .tag-crime{ background: var(--rose); }
+  .tag-romance{ background: #c3707a; } .tag-scifi{ background: #3e6e63; }
+  .tag-mystery{ background: #8a6d3b; } .tag-dance{ background: #c0567a; }
+
+  .spin-row{ display:flex; justify-content:center; margin-top:16px; }
+  button.spin{
+    font-family: var(--sans); font-weight:700; font-size:13.5px;
+    background: var(--gold); color: var(--ink); border:none; border-radius: 30px;
+    padding: 10px 22px; cursor:pointer;
+  }
+  button.spin:hover{ filter:brightness(1.05); }
+  button.spin:disabled{ opacity:0.6; cursor:default; }
+
+  #pickResult{
+    margin-top:16px; padding: 14px; border-radius:8px; background: var(--paper-2);
+    text-align:center; min-height: 20px; display:none;
+  }
+  #pickResult.show{ display:block; animation: rise .4s ease both; }
+  #pickResult .p-title{ font-family: var(--serif); font-style:italic; font-weight:700; font-size:17px; }
+  #pickResult .p-meta{ font-size:12px; color:var(--muted); margin-top:3px; }
+  #pickResult .p-reason{ font-size:13px; margin-top:8px; }
+
+  .tape{
+    display:flex; gap:16px; align-items:center; background: var(--paper-2);
+    border-radius: 8px; padding: 14px; margin-bottom:10px;
+  }
+  .reel{
+    width:34px; height:34px; border-radius:50%; flex-shrink:0;
+    background: repeating-conic-gradient(var(--ink) 0deg 8deg, transparent 8deg 20deg);
+    background-color: #cfc4a3; animation: spin 4s linear infinite;
+  }
+  @keyframes spin{ to{ transform: rotate(360deg); } }
+  .track{ flex:1; }
+  .track .name{ font-weight:700; font-size:14px; }
+  .track .artist{ font-size:12px; color:var(--muted); }
+  .side-label{
+    font-family: var(--sans); font-size:11px; letter-spacing:0.1em; text-transform:uppercase;
+    color: var(--muted); margin: 14px 0 8px;
+  }
+
+  #trackResult{
+    margin-top:16px; padding: 14px; border-radius:8px; background: var(--paper-2);
+    display:none; align-items:center; gap:12px;
+  }
+  #trackResult.show{ display:flex; animation: rise .4s ease both; }
+  #trackResult img{ width:52px; height:52px; border-radius:6px; flex-shrink:0; }
+  #trackResult .tr-info{ flex:1; min-width:0; }
+  #trackResult .tr-name{ font-family: var(--serif); font-style:italic; font-weight:700; font-size:15px; }
+  #trackResult .tr-artist{ font-size:12px; color:var(--muted); margin-top:2px; }
+  #trackResult button.play{
+    flex-shrink:0; width:38px; height:38px; border-radius:50%; border:none;
+    background: var(--rose); color:#fff; font-size:14px; cursor:pointer;
+  }
+
+  .blog-note{
+    background: var(--paper-2); border-radius: 8px; padding: 16px;
+    font-family: var(--serif); font-size: 15px; line-height:1.6; font-style:italic;
+    color: var(--ink);
+  }
+  a.blog-link{
+    display:inline-flex; align-items:center; gap:8px; margin-top:14px;
+    background: var(--moss); color:#fff; font-family: var(--sans); font-weight:700;
+    font-size: 13.5px; text-decoration:none; padding: 11px 18px; border-radius: 6px;
+    transition: transform .2s ease;
+  }
+  a.blog-link:hover{ transform: translateY(-2px); filter:brightness(1.08); }
+
+  .sign{
+    text-align:center; margin-top: 40px; color:#a9a290; font-family: var(--serif);
+    font-style:italic; font-size: 14.5px;
+  }
+  .sign b{ color:#f3ecd8; font-style:normal; }
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div class="wrap">
+
+  <div class="heading">
+    <div class="eyebrow">care package · vol. 1</div>
+    <div class="name-float" id="nameFloat"></div>
+    <h1>something for the lonely nights, and the ones after</h1>
+    <p>watch something, play something, write something</p>
+  </div>
+
+  <!-- Watch -->
+  <div class="card">
+    <div class="stamp">watch</div>
+    <h2>🎬 Tonight's shortlist</h2>
+    <div class="sub">since you watch literally everything — one of each, on purpose</div>
+
+    <div class="ticket">
+      <div class="ticket-main"><div class="t-title">Widow's Bay</div><div class="t-meta">Apple TV · horror-comedy · haunted small town, played for laughs and scares</div></div>
+      <div class="ticket-tear"></div><div class="ticket-tag tag-horror">spooky</div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-main"><div class="t-title">Big Mistakes</div><div class="t-meta">crime comedy · a closeted pastor stumbles into the underworld</div></div>
+      <div class="ticket-tear"></div><div class="ticket-tag tag-crime">chaotic</div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-main"><div class="t-title">Bridgerton, S4</div><div class="t-meta">Netflix · romance · corsets, scheming, happy endings</div></div>
+      <div class="ticket-tear"></div><div class="ticket-tag tag-romance">soft</div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-main"><div class="t-title">Silo, S3</div><div class="t-meta">Apple TV · sci-fi · a whole underground civilization keeping secrets</div></div>
+      <div class="ticket-tear"></div><div class="ticket-tag tag-scifi">tense</div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-main"><div class="t-title">Agatha Christie's Seven Dials</div><div class="t-meta">Netflix · mystery · amateur sleuth, proper whodunit energy</div></div>
+      <div class="ticket-tear"></div><div class="ticket-tag tag-mystery">clever</div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-main"><div class="t-title">Dance 100</div><div class="t-meta">Netflix · dance competition · choreographers battling to train 100 dancers</div></div>
+      <div class="ticket-tear"></div><div class="ticket-tag tag-dance">groove</div>
+    </div>
+    <div class="ticket">
+      <div class="ticket-main"><div class="t-title">Dancing with the Stars: The Next Pro</div><div class="t-meta">ABC, 2026 · reality competition · new pros chasing the mirrorball</div></div>
+      <div class="ticket-tear"></div><div class="ticket-tag tag-dance">groove</div>
+    </div>
+
+    <div class="spin-row"><button class="spin" id="spinBtn">🎟️ Pull a fresh pick from the web</button></div>
+    <div id="pickResult"></div>
+  </div>
+
+  <!-- Listen -->
+  <div class="card">
+    <div class="stamp">listen</div>
+    <h2>🎧 A mixtape, because you said avoid music and I didn't listen</h2>
+    <div class="sub">side A for dancing it off, side B for lying on the floor</div>
+
+    <div class="side-label">side A — for dancing</div>
+    <div class="tape"><div class="reel"></div><div class="track"><div class="name">Sittin' On Top Of The World</div><div class="artist">Burna Boy</div></div></div>
+    <div class="tape"><div class="reel"></div><div class="track"><div class="name">Higher</div><div class="artist">Burna Boy</div></div></div>
+    <div class="tape"><div class="reel"></div><div class="track"><div class="name">Rush</div><div class="artist">Ayra Starr</div></div></div>
+
+    <div class="side-label">side B — for lying on the floor</div>
+    <div class="tape"><div class="reel"></div><div class="track"><div class="name">Cheater's Anthem (slowed)</div><div class="artist">for the quiet hours</div></div></div>
+    <div class="tape"><div class="reel"></div><div class="track"><div class="name">Snooze</div><div class="artist">SZA</div></div></div>
+    <div class="tape"><div class="reel"></div><div class="track"><div class="name">Complicated</div><div class="artist">Fireboy DML</div></div></div>
+
+    <div class="spin-row"><button class="spin" id="trackBtn">🎵 Pull a fresh track from the web</button></div>
+    <div id="trackResult"></div>
+  </div>
+
+  <!-- Blog -->
+  <div class="card">
+    <div class="stamp">write</div>
+    <h2>📓 The Journal is waiting</h2>
+    <div class="sub">the soulmate post did numbers, what's next</div>
+    <div class="blog-note">"You don't have to feel it before you write it. Sometimes the writing is what gets you there."</div>
+    <a class="blog-link" href="https://djournal.vercel.app/" target="_blank" rel="noopener">Open The Journal →</a>
+  </div>
+
+  <div class="sign">packed with care by<br><b>themasked individual</b></div>
+</div>
+
+<script>
+// floating name letters
+const name = "Naomi";
+const nameFloat = document.getElementById('nameFloat');
+[...name].forEach((ch, i) => {
+  const span = document.createElement('span');
+  span.textContent = ch;
+  span.style.animationDelay = (i * 0.15) + 's';
+  nameFloat.appendChild(span);
+});
+
+// ambient drifting bits (stars/notes/dance)
+const sky = document.getElementById('sky');
+const symbols = ['✦','♫','✧','·','💃'];
+for(let i=0;i<16;i++){
+  const el = document.createElement('div');
+  el.className = 'drift';
+  el.textContent = symbols[Math.floor(Math.random()*symbols.length)];
+  el.style.left = Math.random()*100 + 'vw';
+  el.style.fontSize = (10 + Math.random()*14) + 'px';
+  el.style.animationDuration = (14 + Math.random()*14) + 's';
+  el.style.animationDelay = (Math.random()*14) + 's';
+  sky.appendChild(el);
+}
+
+// live-ish movie/series picker — pulls real random shows from TVmaze's open API
+// (no API key needed, works from any domain, so this stays alive when self-hosted)
+const btn = document.getElementById('spinBtn');
+const result = document.getElementById('pickResult');
+
+const fallbackPicks = [
+  {title:"Widow's Bay", platform:"Apple TV", genre:"horror-comedy", reason:"haunted-but-funny, exactly your speed"},
+  {title:"Big Mistakes", platform:"HBO", genre:"crime comedy", reason:"chaos, but make it a comedy"},
+  {title:"Dance 100", platform:"Netflix", genre:"dance competition", reason:"choreographers battling it out, very your energy"},
+  {title:"Silo, S3", platform:"Apple TV", genre:"sci-fi", reason:"something to actually think about"}
+];
+
+btn.addEventListener('click', async () => {
+  btn.disabled = true;
+  btn.textContent = '🎬 pulling something…';
+  result.classList.remove('show');
+
+  try{
+    const page = Math.floor(Math.random() * 8); // pages with well-populated, well-known shows
+    const res = await fetch(`https://api.tvmaze.com/shows?page=${page}`);
+    if(!res.ok) throw new Error('bad response');
+    const shows = await res.json();
+    const rated = shows.filter(s => s.rating && s.rating.average >= 7 && s.summary);
+    const pool = rated.length ? rated : shows.filter(s => s.summary);
+    if(!pool.length) throw new Error('empty pool');
+    const show = pool[Math.floor(Math.random() * pool.length)];
+    const plainSummary = show.summary.replace(/<[^>]+>/g, '');
+    const firstSentence = plainSummary.split('. ')[0] + '.';
+    showPick({
+      title: show.name,
+      platform: (show.network && show.network.name) || (show.webChannel && show.webChannel.name) || 'streaming',
+      genre: (show.genres && show.genres.join(', ')) || 'mixed genre',
+      reason: firstSentence
+    }, true);
+  }catch(err){
+    console.error('live pick failed, using fallback', err);
+    const pick = fallbackPicks[Math.floor(Math.random() * fallbackPicks.length)];
+    showPick(pick, false);
+  }finally{
+    btn.disabled = false;
+    btn.textContent = '🎟️ Pull a fresh pick from the web';
+  }
+});
+
+function showPick(pick, live){
+  result.innerHTML = `
+    <div class="p-title">${pick.title}</div>
+    <div class="p-meta">${pick.platform || ''} ${pick.genre ? '· ' + pick.genre : ''} ${live ? '· pulled live' : ''}</div>
+    <div class="p-reason">${pick.reason || ''}</div>
+  `;
+  result.classList.add('show');
+}
+
+// live track picker — pulls a real random song from iTunes' open search API
+// (no key needed, CORS-friendly, works from any domain once self-hosted)
+const trackBtn = document.getElementById('trackBtn');
+const trackResult = document.getElementById('trackResult');
+let currentAudio = null;
+
+const trackSeeds = ["Burna Boy", "Ayra Starr", "afrobeats", "amapiano", "SZA", "Fireboy DML", "dance pop", "R&B"];
+const fallbackTracks = [
+  {name:"Higher", artist:"Burna Boy"},
+  {name:"Rush", artist:"Ayra Starr"},
+  {name:"Snooze", artist:"SZA"}
+];
+
+trackBtn.addEventListener('click', async () => {
+  trackBtn.disabled = true;
+  trackBtn.textContent = '🎵 pulling something…';
+  trackResult.classList.remove('show');
+  if(currentAudio){ currentAudio.pause(); currentAudio = null; }
+
+  try{
+    const seed = trackSeeds[Math.floor(Math.random() * trackSeeds.length)];
+    const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(seed)}&media=music&limit=25`);
+    if(!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    const pool = (data.results || []).filter(t => t.previewUrl);
+    if(!pool.length) throw new Error('empty pool');
+    const track = pool[Math.floor(Math.random() * pool.length)];
+    showTrack({
+      name: track.trackName,
+      artist: track.artistName,
+      artwork: track.artworkUrl100,
+      preview: track.previewUrl
+    }, true);
+  }catch(err){
+    console.error('live track failed, using fallback', err);
+    const t = fallbackTracks[Math.floor(Math.random() * fallbackTracks.length)];
+    showTrack(t, false);
+  }finally{
+    trackBtn.disabled = false;
+    trackBtn.textContent = '🎵 Pull a fresh track from the web';
+  }
+});
+
+function showTrack(track, live){
+  trackResult.innerHTML = `
+    ${track.artwork ? `<img src="${track.artwork}" alt="">` : ''}
+    <div class="tr-info">
+      <div class="tr-name">${track.name}</div>
+      <div class="tr-artist">${track.artist}${live ? ' · pulled live' : ''}</div>
+    </div>
+    ${track.preview ? `<button class="play" id="playBtn">▶</button>` : ''}
+  `;
+  trackResult.classList.add('show');
+
+  if(track.preview){
+    const playBtn = document.getElementById('playBtn');
+    playBtn.addEventListener('click', () => {
+      if(currentAudio && !currentAudio.paused){
+        currentAudio.pause();
+        playBtn.textContent = '▶';
+        return;
+      }
+      currentAudio = new Audio(track.preview);
+      currentAudio.play();
+      playBtn.textContent = '⏸';
+      currentAudio.onended = () => { playBtn.textContent = '▶'; };
+    });
+  }
+}
+</script>
+</body>
+</html>
